@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025年中国各省份GDP排名</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090f;
+    --bg2: #111118;
+    --surface: #16161f;
+    --border: #252535;
+    --accent: #e8c870;
+    --accent2: #f0a04a;
+    --red: #e05a5a;
+    --green: #4aad82;
+    --blue: #5a8fe0;
+    --text: #e8e8f0;
+    --muted: #7878a0;
+    --dim: #444460;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 1;
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid var(--border);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-tag::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--accent) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 600px;
+    line-height: 1.7;
+  }
+
+  /* Stats strip */
+  .stats-strip {
+    display: flex;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 40px 40px 0;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .stat-item {
+    flex: 1;
+    background: var(--surface);
+    padding: 20px 24px;
+    min-width: 0;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 4px;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 12px;
+    padding: 32px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .control-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+
+  .btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { border-color: var(--accent); background: rgba(232, 200, 112, 0.1); color: var(--accent); }
+
+  .search-box {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 14px;
+  }
+
+  .search-box input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    width: 180px;
+  }
+
+  .search-box input::placeholder { color: var(--dim); }
+
+  .search-icon { color: var(--dim); font-size: 13px; }
+
+  /* Main content */
+  .main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Table header */
+  .table-header {
+    display: grid;
+    grid-template-columns: 48px 40px 1fr 200px 120px 100px 100px;
+    gap: 0;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+
+  .th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+    user-select: none;
+  }
+
+  .th:hover { color: var(--accent); }
+  .th.sorted { color: var(--accent); }
+
+  /* Province rows */
+  .province-row {
+    display: grid;
+    grid-template-columns: 48px 40px 1fr 200px 120px 100px 100px;
+    gap: 0;
+    padding: 14px 20px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    margin-bottom: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 0.4s both;
+  }
+
+  .province-row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .province-row:hover {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .province-row:hover::before {
+    transform: scaleY(1);
+  }
+
+  /* Rank number */
+  .rank {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--dim);
+    display: flex;
+    align-items: center;
+  }
+
+  .rank.top3 { color: var(--accent); }
+
+  /* Region badge */
+  .region-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 8px;
+  }
+
+  /* Province name */
+  .province-name {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .name-zh {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .name-type {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* GDP bar */
+  .gdp-bar-col {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 16px;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .gdp-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    min-width: 70px;
+    text-align: right;
+  }
+
+  /* GDP number column */
+  .gdp-num-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .gdp-trillion {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .gdp-unit {
+    font-size: 10px;
+    color: var(--dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Growth rate */
+  .growth-col {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .growth-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+
+  .growth-high { background: rgba(74, 173, 130, 0.15); color: var(--green); }
+  .growth-mid { background: rgba(90, 143, 224, 0.12); color: var(--blue); }
+  .growth-low { background: rgba(224, 90, 90, 0.12); color: var(--red); }
+
+  /* Region */
+  .region-col {
+    display: flex;
+    align-items: center;
+  }
+
+  .region-tag {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.03em;
+  }
+
+  /* Divider */
+  .section-divider {
+    padding: 16px 20px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+
+  /* No results */
+  .no-results {
+    text-align: center;
+    padding: 60px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: 0.05em;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    header, .stats-strip, .controls, .main, footer {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    .stats-strip { margin-left: 20px; margin-right: 20px; }
+    .table-header, .province-row {
+      grid-template-columns: 36px 32px 1fr 140px 80px;
+    }
+    .growth-col, .region-col { display: none; }
+    .stat-item { padding: 14px 16px; }
+    .stat-value { font-size: 16px; }
+  }
+
+  @media (max-width: 600px) {
+    .table-header, .province-row {
+      grid-template-columns: 32px 1fr 110px 70px;
+    }
+    .region-dot { display: none; }
+    .search-box { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">数据报告 · DATA REPORT · 2025</div>
+  <h1>全国各省份<br>GDP 年度排名</h1>
+  <p class="subtitle">
+    2025年，中国全年GDP达 <strong style="color:var(--accent)">140.19万亿元</strong>，同比增长5.0%。
+    31个省、自治区、直辖市全部实现正增长，经济格局呈现新变化。
+  </p>
+</header>
+
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-label">全国 GDP</div>
+    <div class="stat-value">140.19<span style="font-size:13px;color:var(--muted)"> 万亿</span></div>
+    <div class="stat-sub">人民币元</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">全国增速</div>
+    <div class="stat-value" style="color:var(--green)">+5.0%</div>
+    <div class="stat-sub">按不变价格计算</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">第一省份</div>
+    <div class="stat-value" style="font-size:18px">广东</div>
+    <div class="stat-sub">145,847 亿元 · 连续37年第一</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">增速最高</div>
+    <div class="stat-value" style="font-size:18px;color:var(--green)">西藏 +7%</div>
+    <div class="stat-sub">连续三年位居全国第一</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">超万亿省份</div>
+    <div class="stat-value">27</div>
+    <div class="stat-sub">4省份 GDP 不足万亿</div>
+  </div>
+</div>
+
+<div class="controls">
+  <span class="control-label">排序</span>
+  <button class="btn active" id="btn-gdp" onclick="sortBy('gdp')">GDP 总量 ↓</button>
+  <button class="btn" id="btn-growth" onclick="sortBy('growth')">增速 ↓</button>
+  <button class="btn" id="btn-name" onclick="sortBy('name')">省份名称</button>
+
+  <span class="control-label" style="margin-left:16px">地区</span>
+  <button class="btn" id="btn-all" onclick="filterRegion('all')">全部</button>
+  <button class="btn" id="btn-east" onclick="filterRegion('东部')">东部</button>
+  <button class="btn" id="btn-central" onclick="filterRegion('中部')">中部</button>
+  <button class="btn" id="btn-west" onclick="filterRegion('西部')">西部</button>
+  <button class="btn" id="btn-north" onclick="filterRegion('东北')">东北</button>
+
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="搜索省份..." oninput="doSearch(this.value)">
+  </div>
+</div>
+
+<div class="main">
+  <div class="table-header">
+    <div class="th">排名</div>
+    <div class="th"></div>
+    <div class="th">省份</div>
+    <div class="th">GDP 总量（亿元）</div>
+    <div class="th">GDP（万亿）</div>
+    <div class="th">增速</div>
+    <div class="th">地区</div>
+  </div>
+  <div id="province-list"></div>
+</div>
+
+<footer>
+  <span class="footer-text">数据来源：各省份统计局、国家统计局 · 2025年全年数据（初步核算）</span>
+  <span class="footer-text">部分中小省份数据为估算值 · GDP 单位：亿元人民币</span>
+</footer>
+
+<script>
+const data = [
+  { name:"广东", gdp:145847, growth:3.9, region:"东部", type:"省" },
+  { name:"江苏", gdp:142351, growth:5.5, region:"东部", type:"省" },
+  { name:"山东", gdp:103197, growth:5.5, region:"东部", type:"省" },
+  { name:"浙江", gdp:94545,  growth:5.5, region:"东部", type:"省" },
+  { name:"四川", gdp:67665,  growth:5.5, region:"西部", type:"省" },
+  { name:"河南", gdp:66633,  growth:5.6, region:"中部", type:"省" },
+  { name:"湖北", gdp:62661,  growth:5.5, region:"中部", type:"省" },
+  { name:"福建", gdp:60199,  growth:5.2, region:"东部", type:"省" },
+  { name:"上海", gdp:56709,  growth:5.3, region:"东部", type:"直辖市" },
+  { name:"湖南", gdp:55309,  growth:5.0, region:"中部", type:"省" },
+  { name:"安徽", gdp:50636,  growth:5.5, region:"中部", type:"省" },
+  { name:"北京", gdp:47259,  growth:5.2, region:"东部", type:"直辖市" },
+  { name:"河北", gdp:47161,  growth:5.6, region:"东部", type:"省" },
+  { name:"陕西", gdp:37588,  growth:5.0, region:"西部", type:"省" },
+  { name:"江西", gdp:34581,  growth:5.0, region:"中部", type:"省" },
+  { name:"重庆", gdp:33375,  growth:5.3, region:"西部", type:"直辖市" },
+  { name:"辽宁", gdp:32447,  growth:3.7, region:"东北", type:"省" },
+  { name:"云南", gdp:30837,  growth:4.1, region:"西部", type:"省" },
+  { name:"广西", gdp:28563,  growth:5.1, region:"西部", type:"自治区" },
+  { name:"山西", gdp:26804,  growth:4.0, region:"中部", type:"省" },
+  { name:"内蒙古", gdp:25784, growth:4.8, region:"西部", type:"自治区" },
+  { name:"贵州", gdp:23544,  growth:5.0, region:"西部", type:"省" },
+  { name:"新疆", gdp:21017,  growth:5.5, region:"西部", type:"自治区" },
+  { name:"天津", gdp:17866,  growth:5.0, region:"东部", type:"直辖市" },
+  { name:"黑龙江", gdp:16799, growth:4.2, region:"东北", type:"省" },
+  { name:"吉林", gdp:14403,  growth:5.0, region:"东北", type:"省" },
+  { name:"甘肃", gdp:13258,  growth:5.8, region:"西部", type:"省" },
+  { name:"海南", gdp:8109,   growth:3.8, region:"东部", type:"省" },
+  { name:"宁夏", gdp:5696,   growth:5.5, region:"西部", type:"自治区" },
+  { name:"青海", gdp:3951,   growth:4.0, region:"西部", type:"省" },
+  { name:"西藏", gdp:2765,   growth:7.0, region:"西部", type:"自治区" },
+];
+
+const regionColors = {
+  "东部": "#5a8fe0",
+  "中部": "#4aad82",
+  "西部": "#e8a840",
+  "东北": "#c05ae0",
+};
+
+const maxGDP = Math.max(...data.map(d => d.gdp));
+
+let currentSort = 'gdp';
+let currentRegion = 'all';
+let currentSearch = '';
+let displayData = [...data];
+
+function sortBy(key) {
+  currentSort = key;
+  document.querySelectorAll('.btn').forEach(b => {
+    if (['btn-gdp','btn-growth','btn-name'].includes(b.id)) b.classList.remove('active');
+  });
+  document.getElementById('btn-'+key).classList.add('active');
+  render();
+}
+
+function filterRegion(region) {
+  currentRegion = region;
+  document.querySelectorAll('.btn').forEach(b => {
+    if (['btn-all','btn-east','btn-central','btn-west','btn-north'].includes(b.id)) b.classList.remove('active');
+  });
+  const map = {all:'btn-all','东部':'btn-east','中部':'btn-central','西部':'btn-west','东北':'btn-north'};
+  document.getElementById(map[region]).classList.add('active');
+  render();
+}
+
+function doSearch(val) {
+  currentSearch = val.trim();
+  render();
+}
+
+function getGrowthClass(g) {
+  if (g >= 5.5) return 'growth-high';
+  if (g >= 4.5) return 'growth-mid';
+  return 'growth-low';
+}
+
+function render() {
+  let filtered = [...data];
+  if (currentRegion !== 'all') filtered = filtered.filter(d => d.region === currentRegion);
+  if (currentSearch) filtered = filtered.filter(d => d.name.includes(currentSearch));
+
+  if (currentSort === 'gdp') filtered.sort((a,b) => b.gdp - a.gdp);
+  else if (currentSort === 'growth') filtered.sort((a,b) => b.growth - a.growth);
+  else if (currentSort === 'name') filtered.sort((a,b) => a.name.localeCompare(b.name));
+
+  const list = document.getElementById('province-list');
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="no-results">没有找到匹配的省份</div>';
+    return;
+  }
+
+  // Get original ranks (by GDP desc)
+  const ranked = [...data].sort((a,b) => b.gdp - a.gdp);
+  const rankMap = {};
+  ranked.forEach((d,i) => rankMap[d.name] = i+1);
+
+  list.innerHTML = filtered.map((d, i) => {
+    const rank = rankMap[d.name];
+    const pct = (d.gdp / maxGDP * 100).toFixed(1);
+    const trillion = (d.gdp / 10000).toFixed(2);
+    const color = regionColors[d.region];
+    const delay = i * 0.03;
+
+    return `
+    <div class="province-row" style="animation-delay:${delay}s">
+      <div class="rank ${rank <= 3 ? 'top3' : ''}">${rank}</div>
+      <div style="display:flex;align-items:center;">
+        <div class="region-dot" style="background:${color}"></div>
+      </div>
+      <div class="province-name">
+        <div class="name-zh">${d.name}</div>
+        <div class="name-type">${d.type} · ${d.region}</div>
+      </div>
+      <div class="gdp-bar-col">
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct}%"></div>
+        </div>
+        <div class="gdp-val">${d.gdp.toLocaleString()}</div>
+      </div>
+      <div class="gdp-num-col">
+        <div class="gdp-trillion">${trillion}<span style="font-size:11px;color:var(--dim)"> 万亿</span></div>
+      </div>
+      <div class="growth-col">
+        <span class="growth-badge ${getGrowthClass(d.growth)}">+${d.growth}%</span>
+      </div>
+      <div class="region-col">
+        <span class="region-tag" style="color:${color}">${d.region}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Initial render
+render();
+
+// Animate bars after load
+setTimeout(() => {
+  document.querySelectorAll('.bar-fill').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => { el.style.width = w; });
+    });
+  });
+}, 100);
+</script>
+</body>
+</html>
